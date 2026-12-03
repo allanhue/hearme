@@ -4,6 +4,22 @@
 
 ---
 
+C:\hearme
+├── app\                      # Next.js 
+│   ├── auth\login, register
+│   ├── components\           # navbar, banners, cards (done)
+│   ├── lib\                  # api.ts, theme.ts
+│   ├── ui\                   # page views: Dashboard, Journal, Checkin...
+└── server\                   # FastAPI backend
+    ├── main.py
+    ├── config.py
+    ├── database.py
+    ├── models\               # DB tables (user, post, checkin, analysis)
+    ├── schemas\              # request/response shapes
+    ├── routes\               # auth, posts, checkin, crisis, dashboard
+    └── ml\                   # bert_encoder.py, clustering.py, fusion.py
+
+
 ## 1. What the app is
 
 Two faces on one platform:
