@@ -56,7 +56,7 @@ export default function Navbar() {
           </button>
           {me ? (
             <>
-              <span style={{ color: "var(--muted)" }}>{me.pseudonym}</span>
+              <span style={{ color: "var(--muted)" }}>{me.username}</span>
               <button onClick={logout} className="inline-flex items-center gap-1 underline">
                 <LogOut size={14} /> Log out
               </button>

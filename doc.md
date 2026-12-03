@@ -1,164 +1,203 @@
-# Kenyan Youth Distress-Pattern Platform: Architecture & Requirements
+# Hear Me: User Guide
 
-* A Behavioral Clustering and BERT-Based NLP Model for Identifying Emotional Distress Patterns in Anonymous Online Interactions Among Kenyan Youth*
-
----
-
-C:\hearme
-├── app\                      # Next.js 
-│   ├── auth\login, register
-│   ├── components\           # navbar, banners, cards (done)
-│   ├── lib\                  # api.ts, theme.ts
-│   ├── ui\                   # page views: Dashboard, Journal, Checkin...
-└── server\                   # FastAPI backend
-    ├── main.py
-    ├── config.py
-    ├── database.py
-    ├── models\               # DB tables (user, post, checkin, analysis)
-    ├── schemas\              # request/response shapes
-    ├── routes\               # auth, posts, checkin, crisis, dashboard
-    └── ml\                   # bert_encoder.py, clustering.py, fusion.py
-
-
-## 1. What the app is
-
-Two faces on one platform:
-
-| Side | Users | Purpose |
-|---|---|---|
-| **Youth space** | Anonymous / pseudonymous young people | Check-ins, journaling, anonymous community, resources, predefined supportive responses, crisis help |
-| **Insight dashboard** | Counsellors, researchers, admin | Sentiment results, K-Means clusters, model comparison (text-only vs behaviour-only vs combined), annotation, lexicon management |
-
-**Design rules taken from your proposal (Sections 1.6, 3.7):**
-- Outputs are *potential distress-related patterns*, never clinical diagnoses. Say this in the UI.
-- Dashboards are **aggregate-first**. Individual-level views are restricted to staff roles and logged.
-- Pseudonymous accounts, hashed identifiers, no re-identification, consent screen, guardian consent flow for minors.
-- A crisis protocol (hotline links, escalation to a human) must exist before any real user data is used.
+**Version:** 0.1 (capstone prototype) | **Status:** In development
 
 ---
 
-## 2. High-level architecture
+## Welcome
 
-```
-┌────────────────────┐      HTTPS/JSON       ┌─────────────────────────┐
-│  Next.js frontend  │ ───────────────────▶  │  Next.js API routes /   │
-│  (app/ directory)  │                       │  Node backend (auth,    │
-└────────────────────┘                       │  CRUD, roles)           │
-                                             └───────────┬─────────────┘
-                                                         │
-                                  ┌──────────────────────┼──────────────────────┐
-                                  ▼                                             ▼
-                        ┌──────────────────┐                        ┌────────────────────┐
-                        │ PostgreSQL       │                        │ FastAPI ML service │
-                        │ (users, posts,   │                        │ BERT + K-Means +   │
-                        │ features, labels)│                        │ fusion classifier  │
-                        └──────────────────┘                        └────────────────────┘
-```
+Hear Me is a private wellness space created for Kenyan young people. It gives you a place to:
 
-**Why a separate Python service:** your model stack (PyTorch, Hugging Face Transformers, scikit-learn) is Python. Next.js talks to it over REST. Keep it as its own folder/deployable.
+- Check in with how you are feeling.
+- Write a personal journal entry.
+- Receive supportive prompts and links to wellbeing resources.
+- Use a pseudonym instead of your real name.
 
-**Suggested stack**
+Hear Me is designed to help you reflect and find support. It does not replace a counsellor, doctor, mental health professional or emergency service.
 
-| Layer | Choice |
-|---|---|
-| Frontend | Next.js (App Router), TypeScript, Tailwind, shadcn/ui |
-| Charts | Recharts (cluster scatter, sentiment trends, confusion matrix) |
-| Auth | NextAuth/Auth.js or Supabase Auth (role claims in JWT) |
-| DB | PostgreSQL (Supabase/Neon) + Prisma or Drizzle |
-| ML service | FastAPI, PyTorch, Hugging Face Transformers, scikit-learn, pandas |
-| Offline (your contribution #5) | PWA + service worker, IndexedDB queue, background sync |
-| Hosting | Vercel (frontend), Render/Railway/HF Spaces (ML service) |
+## What Hear Me offers
+
+### Mood check-in
+
+You can choose a mood rating from 1 to 5 and optionally add a short note. A check-in may result in a general supportive message and, when appropriate, information about crisis resources.
+
+### Private journal
+
+The journal lets you write about what is happening in your life. Your entries are intended to remain private and available only to you. Keep in mind that this is a prototype, so you should avoid entering sensitive information that you would not want stored or reviewed.
+
+### Support resources
+
+Hear Me provides crisis and wellbeing resources in the app. Use these when you need immediate or professional support. Resource availability may vary, so always use your preferred emergency service or local health provider when there is immediate danger.
+
+### Pseudonymous accounts
+
+You do not need to use your real name. Choose a pseudonym and use a password that you do not use for other services.
 
 ---
 
+## Getting started
+
+### 1. Open the landing page
+
+From the landing page, you can learn about Hear Me and choose to register or sign in.
+
+### 2. Create an account
+
+On the registration page:
+
+1. Enter a pseudonym.
+2. Create a password.
+3. Provide or confirm any consent information requested.
+4. Follow the prompts to finish creating your account.
+
+If you are a minor, you may be asked for guardian consent. Do not register if you are unsure whether you are authorised to provide the required consent.
+
+### 3. Sign in
+
+Enter your pseudonym and password on the login page. When you finish, you can continue to the main youth experience.
+
+### 4. Complete a check-in
+
+Choose the mood option that best reflects how you feel and, if you want, write a short note. Submit the check-in to receive a supportive response.
+
+You do not have to add a note. You can also skip a check-in and come back later.
+
+### 5. Write in the journal
+
+Open the journal and write an entry. You can record feelings, experiences or thoughts in English, Kiswahili, Sheng or a mixture of languages.
+
+Journal entries are private to you. They may still be processed by the system to provide a general wellbeing response and should not be treated as guaranteed confidential or clinical records.
 
 ---
 
-## 4. Roles & route access (`middleware.ts`)
+## Understanding app responses
 
-| Role | Access |
-|---|---|
-| `youth` | `/home`, `/checkin`, `/journal`, `/community`, `/support`, `/resources`, `/crisis`, `/messages`, `/settings` |
-| `counsellor` | Above + `/dashboard/alerts`, `/dashboard/posts` (limited), `/messages` |
-| `researcher` | `/dashboard/*` except admin and alerts detail; aggregate and pseudonymised data only |
-| `admin` | Everything + `/admin/*` |
+Hear Me may analyse the words and context of what you share to identify general patterns of distress or wellbeing.
 
----
+Depending on the response, you may see:
 
-## 5. Core data model (tables)
+- A supportive, predefined message.
+- Information about a crisis or wellbeing resource.
+- A reminder that the app cannot provide medical advice.
 
-- `users` (id, pseudonym, role, age_band, consent_at, guardian_consent, language_pref)
-- `posts` (id, user_id, source: `app|reddit|x|dataset`, text_clean, lang, created_at)
-- `post_features` (post_id, bert_embedding_ref, pca_vec, sent_probs, distress_flag, sheng_flag, code_switch_ratio)
-- `user_behaviour` (user_id, window, post_freq, active_hours_hist, freq_drift, interaction_ratio)
-- `cluster_assignments` (post_or_user_id, model_version, cluster_id, dist_to_centroid)
-- `predictions` (id, post_id, model_id, label, probs, created_at)
-- `labels` (post_id, label, source: `public|weak|manual`, annotator_id)
-- `models` (id, type, version, metrics_json, trained_at, config_json)
-- `alerts` (id, prediction_id, status, reviewed_by, action_taken)
-- `audit_log` (actor_id, action, target, ts)
-- `lexicon` (term, lang, category, added_by)
+The response is automated and may be incorrect. It is not a diagnosis and should not be used as the only basis for deciding how to care for yourself or someone else.
+
+### If a response concerns you
+
+- Pause and consider whether you feel safe right now.
+- Speak with a trusted adult, counsellor, relative or friend.
+- Use the in-app crisis resources for options you can contact.
+- If you or someone else is in immediate danger, contact the appropriate emergency service.
+
+Do not wait for Hear Me to confirm that an emergency is present.
 
 ---
 
-## 6. API contract (backend ⇄ ML service)
+## Privacy and safety
 
-| Endpoint | Input | Output |
-|---|---|---|
-| `POST /sentiment` | `{text}` | `{lang, emotion_probs, sentiment, distress_flag}` |
-| `POST /cluster/assign` | `{text_feats, behaviour_feats}` | `{cluster_id, dist_to_centroid}` |
-| `POST /predict` | `{post_id}` | `{label, probs, cluster_id, explanation}` |
-| `GET /cluster/summary` | `?model_version` | centroids, sizes, silhouette, DB index |
-| `POST /train/{bert\|kmeans\|fusion}` | config | job id |
-| `GET /evaluate/{model_id}` | n/a | P/R/F1, confusion matrix, CI, significance tests |
+Hear Me is being designed as a pseudonymous, privacy-conscious service.
 
----
+### What this means
 
-## 7. What you need, checklist
+- You are encouraged to use a pseudonym rather than your real name.
+- Journal entries are shown only to the account that created them.
+- Staff and researchers should see only aggregated or anonymised information.
+- Your account, check-ins and entries may be used to improve the prototype only where you have given the required consent.
 
-### Data
-- [ ] Ethics clearance (university) + Kenya Data Protection Act (2019) compliance notes
-- [ ] Public datasets: AfriSenti (Swahili), RideKE (code-switched), Reddit mental-health sets, others from your lit review
-- [ ] Reddit/X access within platform terms (API keys, rate limits)
-- [ ] Sheng + distress lexicon (start with 200–500 terms, grow with annotators)
-- [ ] Annotation guide + 2–3 trained annotators; Cohen's kappa target
-- [ ] 70/15/15 stratified split, **user-level** where IDs exist
+### What you can do
 
-### Models
-- [ ] Baselines: TF-IDF + LR/SVM, lexicon sentiment
-- [ ] Encoders to compare: mBERT, XLM-R, AfroXLMR/serengeti-style African models, one social-media model
-- [ ] K-Means: z-score, elbow + silhouette + Davies–Bouldin, multi-seed stability
-- [ ] Fusion: PCA(BERT) + probs + behaviour + cluster label + distance → LR / RF / gradient boosting
-- [ ] Ablation: text-only vs behaviour-only vs combined; McNemar / paired bootstrap
+- Use a unique, strong password.
+- Keep your sign-in details private.
+- Avoid including full names, phone numbers, addresses or names of family members in notes or journal entries.
+- Sign out when using a shared device.
+- Tell the project team if you notice incorrect information or a privacy concern.
 
-### Frontend
-- [ ] Design system (Tailwind + shadcn), dark mode, mobile-first (youth are on phones)
-- [ ] English + Kiswahili UI strings
-- [ ] PWA / offline-first (service worker, IndexedDB queue)
-- [ ] Accessibility pass (contrast, screen readers, low-bandwidth mode)
+### Prototype limitations
 
-### Safety & ethics (build these early, not last)
-- [ ] Crisis page + persistent banner with Kenyan hotlines (verify numbers before launch)
-- [ ] Human-in-the-loop alert review; the model never contacts or labels a user automatically
-- [ ] Disclaimer on every insight view: research tool, not diagnosis
-- [ ] Audit log for every staff view of individual content
-- [ ] Data deletion/export in `/settings`
-- [ ] Predefined (non-generative) support responses, reviewed by a mental-health professional
+Hear Me is an active development prototype. Features and safeguards may change. The service may not be available at all times, and data storage or deletion practices may differ from a finished commercial service.
 
-### Infrastructure
-- [ ] GitHub repo, `.env.example`, seeds/random-seed logging for reproducibility
-- [ ] Dockerfile for `ml-service` ---redis localhost
-- [ ] GPU for fine-tuning (Colab / Kaggle is fine for a capstone)
-- [ ] CI: lint + type-check + a few ML unit tests
+Do not use the prototype to store information you cannot replace or risk losing.
 
 ---
 
+## Who can use Hear Me
 
-## 9. Mapping to your objectives
+### Youth
 
-| Objective | App pieces |
-|---|---|
-| 1. Identify linguistic & behavioural features | `lexicon`, `features_*.py`, `dashboard/sentiment`, `active_hours_heatmap` |
-| 2. BERT-based NLP model | `bert_model.py`, `/sentiment`, `dashboard/models` |
-| 3. K-Means behavioural clustering | `kmeans_model.py`, `dashboard/clusters/*` |
-| 4. Combined model + evaluation | `fusion.py`, `/predict`, `dashboard/models/[id]`, `error-analysis` |
+Young people can create an account, complete check-ins and write journal entries.
+
+### Support staff
+
+Authorised counsellors may see general trends and aggregated summaries. They should not see public usernames or personally identifying details as part of the protected dashboard experience.
+
+### Researchers and administrators
+
+Researchers and project administrators work only within the permissions granted to their role. Administrative access is limited to authorised people.
+
+---
+
+## Limitations and important boundaries
+
+Please remember:
+
+- Hear Me cannot diagnose depression, anxiety or any other condition.
+- Automated analysis can misunderstand slang, humour, sarcasm, short messages or mixed languages.
+- A difficult check-in does not confirm that you are in crisis.
+- A neutral check-in does not prove that you are safe.
+- Behavioural changes can happen for reasons unrelated to wellbeing, such as school examinations, holidays or poor internet access.
+- Responses are not a substitute for emergency help or professional care.
+
+---
+
+## Frequently asked questions
+
+### Do I have to use my real name?
+
+No. A pseudonym is used in place of your real name.
+
+### Can another person read my journal?
+
+Your journal is private to your account. Staff and researchers should only receive aggregated or anonymised results, subject to project consent and authorised access.
+
+### Will the app tell me if I am depressed?
+
+No. Hear Me does not provide a diagnosis or clinical label. It may offer general support based on patterns in your check-in or journal text.
+
+### What if I need help now?
+
+Use the crisis resources in the app and contact a trusted person or local emergency service. If danger is immediate, do not rely on an app response.
+
+### Can I delete my account or entries?
+
+Account and entry deletion should be available according to the prototype's final privacy policy and supported service procedures. If there is no visible option, contact the project team rather than assuming that your data has been removed.
+
+### Does Hear Me store my personal details?
+
+The service should not require real names, email addresses or phone numbers for youth use. You should still avoid placing unnecessary personal information in free-text entries.
+
+---
+
+## Crisis information
+
+If you feel at risk of harming yourself or someone else, or if you cannot stay safe:
+
+1. Move away from anything you could use to cause harm.
+2. Contact a trusted person and ask them to stay with you.
+3. Use the crisis resources provided in the app.
+4. Contact emergency or medical services in your country.
+
+For immediate support in Kenya, contact the relevant emergency or mental health service available to you. If you are in another location, use local emergency and support services.
+
+---
+
+## Feedback
+
+Tell the project team if:
+
+- A resource is unavailable or incorrect.
+- A response feels unsafe or unhelpful.
+- You see an accessibility problem.
+- You have privacy or account concerns.
+- You have a feature suggestion.
+
+Please include only the information needed to understand the problem. Do not include unnecessary personal details or another person's sensitive information.

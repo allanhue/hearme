@@ -1,6 +1,6 @@
 import type { Role } from "./auth";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -24,7 +24,7 @@ const post = <T,>(p: string, body?: unknown) =>
   request<T>(p, { method: "POST", body: JSON.stringify(body ?? {}) });
 
 /* ---------- Types ---------- */
-export interface Me { id: string; pseudonym: string; role: Role }
+export interface Me { id: string; username: string; role: Role }
 export interface SentimentResult {
   lang: "en" | "sw" | "sheng" | "mixed";
   sentiment: "positive" | "neutral" | "negative";
@@ -37,12 +37,14 @@ export interface JournalEntry {
 
 /* ---------- Auth ---------- */
 export const api = {
-  login: (pseudonym: string, password: string) => post<Me>("/auth/login", { pseudonym, password }),
+  login: (identifier: string, password: string) => post<Me>("/auth/login", { identifier, password }),
   register: (data: {
-    pseudonym: string; password: string; age_band: string;
+    username: string; email: string; password: string; age_band: string;
     consent: boolean; guardian_consent?: boolean;
   }) => post<Me>("/auth/register", data),
   logout: () => post<void>("/auth/logout"),
+  deactivate: (password: string) => post<void>("/auth/deactivate", { password }),
+  deleteAccount: (password: string) => post<void>("/auth/delete", { password }),
   forgotPassword: (email: string) => post<void>("/auth/forgot", { email }),
   resetPassword: (token: string, password: string) => post<void>("/auth/reset", { token, password }),
   me: () => get<Me>("/auth/me"),
@@ -54,7 +56,7 @@ export const api = {
   getJournal: (id: string) => get<JournalEntry>(`/journal/${id}`),
   createJournal: (text: string) => post<JournalEntry>("/journal", { text }),
 
-  /* ---------- Dashboard (stubs, wired up later) ---------- */
+  /* ---------- Dashboard  ---------- */
   sentimentSummary: () => get<unknown>("/dashboard/sentiment"),
   clusterSummary: () => get<unknown>("/dashboard/clusters"),
   modelComparison: () => get<unknown>("/dashboard/models"),
