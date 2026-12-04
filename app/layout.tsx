@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import CrisisBanner from "./components/crisis_banner";
+import { CrisisBanner } from "./components/banners";
 import Navbar from "./components/navbar";
 import { themeInitScript } from "./lib/theme";
 

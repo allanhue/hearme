@@ -33,7 +33,12 @@ Hear Me provides crisis and wellbeing resources in the app. Use these when you n
 
 You do not need to use your real name. Choose a pseudonym and use a password that you do not use for other services.
 
----
+### Feed-inspired home
+
+The landing page and signed-in home use a feed-inspired flow: quick links help you check in, write privately, or find support without needing to search through menus. The visual design is not a public social network, and it does not invite users to share private journal entries with other users.
+
+Use the theme button in the navigation bar to switch between light and dark appearances. Your selection is saved in this browser.
+
 
 ## Getting started
 

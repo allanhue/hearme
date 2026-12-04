@@ -34,30 +34,47 @@ export interface SentimentResult {
 export interface JournalEntry {
   id: string; text: string; created_at: string; analysis?: SentimentResult;
 }
+export interface SentimentSummary {
+  total: number;
+  by_sentiment: Record<string, number>;
+  by_lang: Record<string, number>;
+  by_emotion: Record<string, number>;
+  weekly: { week: string; positive: number; neutral: number; negative: number }[];
+}
+export interface ClusterSummary {
+  k: number;
+  silhouette: number;
+  davies_bouldin: number;
+  clusters: {
+    id: number; size: number; avg_posts_per_week: number;
+    late_night_ratio: number; avg_negative: number; sample_texts: string[];
+  }[];
+}
+export interface ModelComparison {
+  models: { name: string; accuracy: number; precision: number; recall: number; f1: number }[];
+}
 
-/* ---------- Auth ---------- */
+/* ---------- Calls ---------- */
 export const api = {
+  // Auth
   login: (identifier: string, password: string) => post<Me>("/auth/login", { identifier, password }),
   register: (data: {
     username: string; email: string; password: string; age_band: string;
     consent: boolean; guardian_consent?: boolean;
   }) => post<Me>("/auth/register", data),
   logout: () => post<void>("/auth/logout"),
+  me: () => get<Me>("/auth/me"),
   deactivate: (password: string) => post<void>("/auth/deactivate", { password }),
   deleteAccount: (password: string) => post<void>("/auth/delete", { password }),
-  forgotPassword: (email: string) => post<void>("/auth/forgot", { email }),
-  resetPassword: (token: string, password: string) => post<void>("/auth/reset", { token, password }),
-  me: () => get<Me>("/auth/me"),
 
-  /* ---------- Youth ---------- */
+  // Youth
   submitCheckin: (mood: number, text?: string) =>
     post<{ analysis?: SentimentResult; support_message: string }>("/checkins", { mood, text }),
   listJournal: () => get<JournalEntry[]>("/journal"),
-  getJournal: (id: string) => get<JournalEntry>(`/journal/${id}`),
   createJournal: (text: string) => post<JournalEntry>("/journal", { text }),
 
-  /* ---------- Dashboard  ---------- */
-  sentimentSummary: () => get<unknown>("/dashboard/sentiment"),
-  clusterSummary: () => get<unknown>("/dashboard/clusters"),
-  modelComparison: () => get<unknown>("/dashboard/models"),
+  // Staff dashboard
+  sentimentSummary: () => get<SentimentSummary>("/dashboard/sentiment"),
+  clusterSummary: () => get<ClusterSummary>("/dashboard/clusters"),
+  modelComparison: () => get<ModelComparison>("/dashboard/models"),
 };
