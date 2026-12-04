@@ -1,71 +1,83 @@
-// "use client";
-// import { useState } from "react";
-// import Link from "next/link";
-// import { Heart } from "lucide-react";
-// import { api } from "../../lib/api";
-// import MoodPicker from "../../components/mood_picker";
-// import Spinner from "../../components/spinner";
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { api, ApiError } from "../../lib/api";
+import { Spinner } from "../../components/elements";
 
-// export default function CheckinForm() {
-//   const [mood, setMood] = useState<number | null>(null);
-//   const [text, setText] = useState("");
-//   const [loading, setLoading] = useState(false);
-//   const [error, setError] = useState("");
-//   const [reply, setReply] = useState<{ message: string; showSupport: boolean } | null>(null);
+const MOODS = [
+  { v: 1, e: "😞", l: "Very low" },
+  { v: 2, e: "😕", l: "Low" },
+  { v: 3, e: "😐", l: "Okay" },
+  { v: 4, e: "🙂", l: "Good" },
+  { v: 5, e: "😄", l: "Great" },
+];
 
-//   async function onSubmit(e: React.FormEvent) {
-//     e.preventDefault();
-//     if (mood === null) return setError("Pick how you're feeling first.");
-//     setError("");
-//     setLoading(true);
-//     try {
-//       const res = await api.submitCheckin(mood, text.trim() || undefined);
-//       setReply({
-//         message: res.support_message,
-//         showSupport: mood <= 2 || !!res.analysis?.distress_flag,
-//       });
-//     } catch (err) {
-//       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-//     } finally {
-//       setLoading(false);
-//     }
-//   }
+export default function CheckinPage() {
+  const [mood, setMood] = useState<number | null>(null);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<{ message: string; needsHelp: boolean } | null>(null);
 
-//   if (reply) {
-//     return (
-//       <div className="card space-y-4">
-//         <Heart style={{ color: "var(--brand)" }} />
-//         <p>{reply.message}</p>
-//         {reply.showSupport && (
-//           <p className="text-sm" style={{ color: "var(--muted)" }}>
-//             You don&apos;t have to carry this alone.{" "}
-//             <Link href="/crisis" className="underline">See who you can talk to</Link>.
-//           </p>
-//         )}
-//         <button className="btn" onClick={() => { setReply(null); setMood(null); setText(""); }}>
-//           Done
-//         </button>
-//       </div>
-//     );
-//   }
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!mood) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api.submitCheckin(mood, text.trim() || undefined);
+      setResult({ message: r.support_message, needsHelp: mood <= 2 || !!r.analysis?.distress_flag });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
-//   return (
-//     <form onSubmit={onSubmit} className="card space-y-5">
-//       <MoodPicker value={mood} onChange={setMood} />
-//       <label className="block text-sm">
-//         Anything you want to add? <span style={{ color: "var(--muted)" }}>(optional)</span>
-//         <textarea
-//           className="input mt-1 min-h-28"
-//           value={text}
-//           onChange={e => setText(e.target.value)}
-//           placeholder="Write in English, Kiswahili, Sheng, or a mix…"
-//           maxLength={1000}
-//         />
-//       </label>
-//       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-//       <button className="btn w-full" disabled={loading}>
-//         {loading && <Spinner size={16} />} Submit
-//       </button>
-//     </form>
-//   );
-// }
+  if (result) {
+    return (
+      <div className="card mx-auto max-w-lg space-y-4">
+        <h1 className="text-xl font-bold">Thanks for checking in</h1>
+        <p>{result.message}</p>
+        {result.needsHelp && (
+          <p className="text-sm">
+            If things feel heavy, you don't have to carry it alone.{" "}
+            <Link href="/crisis" className="font-semibold underline">Talk to someone now</Link>
+          </p>
+        )}
+        <button className="btn" onClick={() => { setResult(null); setMood(null); setText(""); }}>
+          Check in again
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="card mx-auto max-w-lg space-y-5">
+      <h1 className="text-xl font-bold">How are you feeling?</h1>
+      <div className="grid grid-cols-5 gap-2">
+        {MOODS.map(m => (
+          <button
+            key={m.v} type="button" aria-pressed={mood === m.v} onClick={() => setMood(m.v)}
+            className="rounded-xl border px-1 py-3 text-center text-sm"
+            style={{
+              borderColor: mood === m.v ? "var(--brand)" : "var(--border)",
+              background: mood === m.v ? "color-mix(in srgb, var(--brand) 15%, transparent)" : "transparent",
+            }}
+          >
+            <span className="block text-2xl">{m.e}</span>{m.l}
+          </button>
+        ))}
+      </div>
+      <div>
+        <label htmlFor="note" className="mb-1 block text-sm font-medium">Anything you want to add? (optional)</label>
+        <textarea id="note" className="input" rows={4} maxLength={1000} value={text}
+          onChange={e => setText(e.target.value)} placeholder="Andika vile unahisi..." />
+      </div>
+      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+      <button className="btn w-full" disabled={!mood || busy}>
+        {busy ? <Spinner size={16} /> : "Submit check-in"}
+      </button>
+    </form>
+  );
+}

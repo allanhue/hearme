@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { api, ApiError } from "../../lib/api";
-import Spinner from "../../components/spinner";
+import { Spinner } from "../../components/elements";
 
 const AGE_BANDS = ["13-17", "18-24", "25-35"];
 
@@ -35,16 +35,14 @@ export default function RegisterPage() {
         <label className="mb-1 block text-sm font-medium" htmlFor="username">Username</label>
         <input id="username" className="input" value={f.username} autoComplete="username"
           onChange={e => set("username", e.target.value)} required />
-        <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-          The only name shown in the app. Don't use your real name.
-        </p>
+      
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium" htmlFor="email">Email</label>
         <input id="email" type="email" className="input" value={f.email} autoComplete="email"
           onChange={e => set("email", e.target.value)} required />
         <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-          Only used to recover, deactivate or delete your account. Never shown to counsellors or used in analysis.
+          Only used to recover, deactivate or delete your account
         </p>
       </div>
       <div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, ApiError } from "../../lib/api";
 import { homeFor } from "../../lib/auth";
-import Spinner from "../../components/spinner";
+import { Spinner } from "../../components/elements";
 
 export default function LoginPage() {
   const [identifier, setIdentifier] = useState("");
@@ -30,7 +30,7 @@ export default function LoginPage() {
     <form onSubmit={submit} className="card mx-auto max-w-md space-y-4">
       <h1 className="text-2xl font-bold">Welcome back</h1>
       <div>
-        <label className="mb-1 block text-sm font-medium" htmlFor="identifier">Username or email</label>
+        <label className="mb-1 block text-sm font-medium" htmlFor="identifier">Username</label>
         <input id="identifier" className="input" value={identifier} autoComplete="username"
           onChange={e => setIdentifier(e.target.value)} required />
       </div>

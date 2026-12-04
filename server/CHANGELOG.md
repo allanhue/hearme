@@ -28,3 +28,24 @@
 - Added frontend and backend setup commands for Windows.
 - Added required environment variable examples, secret-key generation and full application startup steps.
 - Added API, authentication, development conventions, roadmap and verification guidance.
+
+
+
+# Change log
+
+## 2026-12-05
+
+### Fixed
+
+- Replaced the invalid rewrite entry with explicit source-to-destination rewrites for the `/ui` pages, including `/home`, `/checkin`, `/journal`, and `/resources`.
+- Fixed the `CrisisBanner` import to use its named export.
+- Moved dashboard shared helpers into `app/ui/dashboard/shared.tsx` and corrected their imports.
+- Added the missing research and wellbeing disclaimer.
+- Removed staff navigation links to dashboard detail pages that do not currently have route files.
+
+### Changed
+
+- Redesigned the public landing and signed-in home into a feed-inspired wellbeing flow with quick actions for check-ins, journaling, and support.
+- Updated dark mode to use a neutral charcoal palette with a warmer accent.
+- Refined the navigation bar for mobile and added the Hear Me icon as its brand mark.
+- Replaced the starter README with project setup, route, and design documentation.

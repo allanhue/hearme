@@ -2,27 +2,24 @@ export type Role = "youth" | "counsellor" | "researcher" | "admin";
 
 export interface Session {
   sub: string;
-  pseudonym: string;
+  username: string;
   role: Role;
   exp: number;
 }
 
-// Route prefix First match wins (order matters).
+// Route prefix. First match wins (order matters).
 export const ROUTE_ROLES: [string, Role[]][] = [
   ["/admin", ["admin"]],
-  ["/dashboard/alerts", ["counsellor", "admin"]],
   ["/dashboard", ["counsellor", "researcher", "admin"]],
   ["/home", ["youth", "admin"]],
   ["/checkin", ["youth", "admin"]],
   ["/journal", ["youth", "admin"]],
-  ["/support", ["youth", "admin"]],
   ["/settings", ["youth", "counsellor", "researcher", "admin"]],
 ];
 
-export const PUBLIC_PREFIXES = ["/auth", "/crisis", "/resources", "/_next", "/favicon", "/manifest", "/sw.js"];
+export const PUBLIC_PREFIXES = ["/auth", "/crisis", "/resources", "/_next", "/favicon", "/icon", "/manifest", "/sw.js"];
 
-// Decode (NOT verify) a JWT payload. The backend verifies the signature;
-// this only drives UI routing. Works on the Edge runtime and in the browser.
+// Decodes (does NOT verify) the JWT. The backend verifies it; this only drives UI routing.
 export function decodeJwt(token: string | undefined): Session | null {
   if (!token) return null;
   try {
