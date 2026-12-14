@@ -1,1 +1,2 @@
-from .user import User  # noqa: F401  (registers the table with SQLAlchemy)
+from .user import User  # noqa: F401
+from .youth import Checkin, JournalEntry  # noqa: F401
