@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { api, ApiError } from "../../lib/api";
 import { Spinner } from "../../components/elements";
 
@@ -13,6 +14,7 @@ export default function RegisterPage() {
   });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(s => ({ ...s, [k]: v }));
 
   async function submit(e: React.FormEvent) {
@@ -47,8 +49,15 @@ export default function RegisterPage() {
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium" htmlFor="password">Password</label>
-        <input id="password" type="password" className="input" value={f.password}
-          autoComplete="new-password" minLength={8} onChange={e => set("password", e.target.value)} required />
+        <div className="relative">
+          <input id="password" type={showPassword ? "text" : "password"} className="input pr-12" value={f.password}
+            autoComplete="new-password" minLength={8} onChange={e => set("password", e.target.value)} required />
+          <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2"
+            onClick={() => setShowPassword(show => !show)} aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}>
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium" htmlFor="age">Age band</label>
