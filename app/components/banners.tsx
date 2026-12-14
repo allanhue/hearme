@@ -12,14 +12,14 @@ export function CrisisBanner() {
 }
 
 export function DisclaimerBanner() {
-  return (
-    <div
-      role="note"
-      className="rounded-xl border px-4 py-3 text-sm"
-      style={{ borderColor: "var(--border)", background: "var(--surface)", color: "var(--muted)" }}
-    >
-      Hear Me is a university research project exploring how language and activity patterns relate
-      to wellbeing. It is not a clinical diagnosis or a replacement for professional care.
-    </div>
-  );
+  // return (
+  //   <div
+  //     role="note"
+  //     className="rounded-xl border px-4 py-3 text-sm"
+  //     style={{ borderColor: "var(--border)", background: "var(--surface)", color: "var(--muted)" }}
+  //   >
+  //     Hear Me is a university research project exploring how language and activity patterns relate
+  //     to wellbeing. It is not a clinical diagnosis or a replacement for professional care.
+  //   </div>
+  // );
 }
