@@ -5,7 +5,7 @@
 
 ## Project overview
 
-Hear Me is a pseudonymous wellness application for Kenyan youth. It provides mood check-ins, private journal entries and wellbeing resources. The prototype also explores whether language features and behavioural patterns can help identify possible distress trends.
+Hear Me is a pseudonymous wellbeing and peer-support application for Kenyan youth. It provides mood check-ins, private journal entries, wellbeing resources, and a community feed with groups, posts, comments, and member profiles. Community posts and comments are shown under a username to members in the same age group. Journal entries remain private; publishing a draft creates a separate community post from it.
 
 This project is a research and capstone prototype. It must not be presented as a clinical diagnosis or replace professional mental-health support.
 
@@ -27,9 +27,9 @@ hearme/
   server/
     main.py             FastAPI application and router setup
     database.py         Database engine and session handling
-    secure.py           Password hashing and session token helpers
+    secure.py           Password hashing, session tokens and cookie settings
     guard.py            Authentication and role guards
-    routes/             API route modules
+    routes/             Auth, youth, community, health and dashboard routes
     models/             SQLAlchemy models
     schemas/            Pydantic request and response models
     requirements.txt    Python dependencies
@@ -84,6 +84,10 @@ SESSION_DAYS=7
 COOKIE_SECURE=false
 ```
 
+For production, configure the backend environment with the exact deployed frontend origin (scheme and hostname only, with no trailing slash) and set `COOKIE_SECURE=true`. The session cookie is then issued with `Secure`, `HttpOnly`, and `SameSite=None` so a cross-site frontend can send it to the API. Local HTTP development uses `COOKIE_SECURE=false` and `SameSite=Lax`.
+
+The frontend must use the deployed API origin in `NEXT_PUBLIC_API_URL`. CORS must allow the exact frontend origin and credentials; do not use a wildcard origin with credentials. Browsers may still block cross-site cookies under third-party-cookie restrictions. If that happens, use a same-site custom domain or proxy API requests through the frontend origin. Never put real secrets in documentation or commit `.env` files.
+
 Generate a local secret key:
 
 ```powershell
@@ -102,7 +106,7 @@ The API is available at:
 http://localhost:8000
 ```
 
-Check the backend:
+The API does not define a root (`/`) route, so opening the base URL may return 404. Check the backend using:
 
 ```text
 http://localhost:8000/health
@@ -140,8 +144,13 @@ Then open `http://localhost:3000`.
 | Health | `GET /health` |
 | Authentication | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
 | Account | `POST /auth/deactivate`, `POST /auth/delete` |
+| Check-ins | `POST /checkins` |
+| Private journal | `GET/POST /journal`, `DELETE /journal/{entry_id}` |
+| Community | Groups, feed/posts, comments, reposts, votes, reports, follows and member profiles under `/groups`, `/posts`, `/comments`, and `/users` |
+| Journal publishing | `POST /journal/{entry_id}/publish` |
+| Staff dashboard | `GET /dashboard/sentiment`, `/dashboard/clusters`, `/dashboard/models` |
 
-Additional check-in, journal and dashboard routes are planned or under development.
+The clusters and models endpoints are placeholders and currently return 404 until those analyses are implemented. The sentiment endpoint aggregates analyzed entries and does not return results until the configured minimum number of contributors is reached.
 
 ## Development conventions
 
@@ -156,9 +165,11 @@ Additional check-in, journal and dashboard routes are planned or under developme
 
 ## Authentication
 
-Registration and login create a signed HTTP-only session cookie named `session`.
+Registration and login create a signed HTTP-only session cookie named `session`. Local HTTP uses `SameSite=Lax`; when `COOKIE_SECURE=true`, the cookie uses `Secure` and `SameSite=None` for cross-site frontend/API deployments.
 
-The frontend uses the session for routing, while the backend verifies the cookie before allowing protected operations.
+The frontend sends requests with credentials enabled. Set `FRONTEND_ORIGIN` to the exact frontend origin and keep CORS credentials enabled. A successful login followed by an unauthenticated `/auth/me` usually means the browser did not send the session cookie; inspect the login response's `Set-Cookie` header and the subsequent request's `Cookie` header.
+
+The frontend uses the session for routing, while the backend verifies the cookie before allowing protected operations. Backend role checks remain authoritative.
 
 The expected roles are:
 
@@ -171,29 +182,26 @@ Role checks must always be enforced by the backend.
 
 ## Planned features
 
-- Youth check-in and journal APIs
-- Journal and check-in database relationships
-- Aggregated counsellor dashboard
-- Multilingual distress analysis
+- Multilingual transformer-based distress analysis
 - BERT-based text embeddings
 - K-Means behavioural clustering
 - Fusion model evaluation
-- Privacy, consent and data-retention improvements
+- Further privacy, consent and data-retention improvements
 
 ## Roadmap
 
 | Phase | Work | Status |
 |---|---|---|
-| 1 | Next.js application and FastAPI server skeleton | In progress |
-| 2 | PostgreSQL connection and health endpoint | In progress |
+| 1 | Next.js application and FastAPI server skeleton | Implemented |
+| 2 | PostgreSQL connection and health endpoint | Implemented |
 | 3 | Pseudonymous registration, login and account actions | Implemented |
-| 4 | Mood check-in API and youth interface | Planned |
-| 5 | Journal storage and private entry API | Planned |
-| 6 | Text preprocessing and multilingual BERT analysis | Planned |
+| 4 | Mood check-in API and youth interface | Implemented |
+| 5 | Private journal storage and draft-to-post publishing | Implemented |
+| 6 | Baseline text analysis; multilingual BERT analysis | In progress |
 | 7 | Behavioural feature extraction and K-Means clustering | Planned |
 | 8 | Combined model and evaluation | Planned |
-| 9 | Staff dashboard and aggregated reporting | Planned |
-| 10 | Crisis resources, ethics review and final testing | Planned |
+| 9 | Community features and staff dashboard | In progress; sentiment summary is available, clusters/models are placeholders |
+| 10 | Crisis resources, consent, ethics review and final testing | In progress |
 
 ## Verification before a pull request
 
@@ -203,6 +211,9 @@ Run the frontend checks:
 npm run lint
 npm run build
 ```
+
+On Windows, if the installed Next.js Turbopack native binding is unavailable, try `npx next build --webpack`.
+In the current environment, that Webpack build passes compilation, TypeScript, and static page generation but exits afterward because the installed Next.js version triggers a security advisory. Upgrade Next.js to a patched release to clear that final build blocker.
 
 Verify the backend:
 

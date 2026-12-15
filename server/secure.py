@@ -10,7 +10,8 @@ from models.user import User
 
 SECRET_KEY = os.environ["SECRET_KEY"]
 SESSION_DAYS = int(os.getenv("SESSION_DAYS", "7"))
-COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").strip().lower() == "true"
+COOKIE_SAMESITE = "none" if COOKIE_SECURE else "lax"
 
 if len(SECRET_KEY) < 32:
     raise RuntimeError("SECRET_KEY must be at least 32 characters")
@@ -53,7 +54,7 @@ def start_session(response: Response, user: User) -> None:
         "session",
         _issue_token(user),
         httponly=True,
-        samesite="lax",
+        samesite=COOKIE_SAMESITE,
         secure=COOKIE_SECURE,
         max_age=SESSION_DAYS * 86400,
         path="/",
