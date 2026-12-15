@@ -120,6 +120,6 @@ export interface CommentItem {
 }
 export interface Group { slug: string; name: string; description: string; followers: number; following: boolean }
 export interface Profile {
-  username: string; moyo: number; joined: string; posts: number; comments: number;
+  username: string; Hearts: number; joined: string; posts: number; comments: number;
   followers: number; following: number; is_me: boolean; is_following: boolean;
 }

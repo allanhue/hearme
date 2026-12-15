@@ -38,11 +38,9 @@ export default function LandingPage() {
           <div className="relative space-y-5">
             <div className="space-y-3">
               <h1 className="max-w-xl text-4xl font-bold tracking-tight sm:text-5xl">
-                You don’t have to have it all figured out.
+                You don’t have to have it all figured out !
               </h1>
-              <p className="max-w-xl leading-7" style={{ color: "var(--muted)" }}>
-                Check in, write it out, or find someone to talk to. Your pace, your words, your space.
-              </p>
+  
             </div>
             <div className="flex flex-wrap gap-3">
               <Link href="/auth/register" className="btn">

@@ -23,11 +23,11 @@ const LEVELS = [
   { min: 200, name: "Baobab" },
 ];
 
-export function levelFor(moyo: number) {
-  const current = [...LEVELS].reverse().find(l => moyo >= l.min)!;
-  const next = LEVELS.find(l => l.min > moyo);
-  const progress = next ? (moyo - current.min) / (next.min - current.min) : 1;
-  return { name: current.name, next: next ? { name: next.name, need: next.min - moyo } : null, progress };
+export function levelFor(hearts: number) {
+  const current = [...LEVELS].reverse().find(l => hearts >= l.min)!;
+  const next = LEVELS.find(l => l.min > hearts);
+  const progress = next ? (hearts - current.min) / (next.min - current.min) : 1;
+  return { name: current.name, next: next ? { name: next.name, need: next.min - hearts } : null, progress };
 }
 
 export function UpvoteButton({ count, active, disabled, onClick }: {

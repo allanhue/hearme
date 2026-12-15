@@ -22,10 +22,10 @@ MIN_USERS = int(os.getenv("DASHBOARD_MIN_USERS", "5"))
 def sentiment(_: User = Depends(staff_only), db: Session = Depends(get_db)):
     rows = []
     for model in (Post, Comment, Checkin):
-    rows += db.execute(select(model.user_id, model.created_at, model.analysis)).all()
+        rows += db.execute(select(model.user_id, model.created_at, model.analysis)).all()
     rows += db.execute(
-    select(JournalEntry.user_id, JournalEntry.created_at, JournalEntry.analysis)
-    .where(JournalEntry.posted_post_id.is_(None))
+        select(JournalEntry.user_id, JournalEntry.created_at, JournalEntry.analysis)
+        .where(JournalEntry.posted_post_id.is_(None))
     ).all()
     rows = [r for r in rows if r.analysis]
 

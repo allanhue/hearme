@@ -1,11 +1,18 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Check, ChevronDown, Tag } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { api, ApiError, Group, Post } from "../../lib/api";
 import { Spinner } from "../../components/elements";
 import { FollowButton, PostCard } from "../../components/community";
 
-const MOODS = ["😞", "😕", "😐", "🙂", "😄"];
+const MOODS = [
+  { value: 1, emoji: "😣", label: "Very low" },
+  { value: 2, emoji: "😔", label: "Low" },
+  { value: 3, emoji: "😐", label: "Okay" },
+  { value: 4, emoji: "😊", label: "Good" },
+  { value: 5, emoji: "🤩", label: "Great" },
+];
 
 export default function CommunityPage() {
   const [tab, setTab] = useState<"all" | "following">("all");
@@ -19,12 +26,39 @@ export default function CommunityPage() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [postGroup, setPostGroup] = useState("general");
+  const [groupMenuOpen, setGroupMenuOpen] = useState(false);
   const [mood, setMood] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const [needsSupport, setNeedsSupport] = useState(false);
+  const groupPickerRef = useRef<HTMLDivElement>(null);
+  const groupTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => { api.listGroups().then(setGroups).catch(() => {}); }, []);
+
+  useEffect(() => {
+    if (!groupMenuOpen) return;
+
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !groupPickerRef.current?.contains(event.target)) {
+        setGroupMenuOpen(false);
+      }
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setGroupMenuOpen(false);
+        groupTriggerRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [groupMenuOpen]);
 
   useEffect(() => {
     let live = true;
@@ -55,25 +89,87 @@ export default function CommunityPage() {
     }
   }
 
+  const selectedGroup = groups.find(g => g.slug === postGroup);
+
   return (
     <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <div className="space-y-5">
         <form onSubmit={submit} className="card space-y-3">
           <input className="input" placeholder="Share something with the community" maxLength={140}
             value={title} onChange={e => setTitle(e.target.value)} aria-label="Post title" required />
-          <textarea className="input" rows={3} maxLength={5000} placeholder="Say more (optional). Any language you like."
+          <textarea className="input" rows={3} maxLength={5000} placeholder="Say more (optional)."
             value={body} onChange={e => setBody(e.target.value)} aria-label="Post body" />
           <div className="flex flex-wrap items-center gap-3">
-            <select className="input !w-auto" value={postGroup} onChange={e => setPostGroup(e.target.value)} aria-label="Group">
-              {groups.map(g => <option key={g.slug} value={g.slug}>{g.name}</option>)}
-            </select>
-            <span className="flex items-center gap-1" role="group" aria-label="Mood (optional)">
-              {MOODS.map((m, i) => (
-                <button key={m} type="button" aria-pressed={mood === i + 1} onClick={() => setMood(mood === i + 1 ? null : i + 1)}
-                  className="rounded-lg px-1.5 py-0.5 text-xl" style={{ opacity: mood === null || mood === i + 1 ? 1 : 0.35 }}>
-                  {m}
-                </button>
-              ))}
+            <div ref={groupPickerRef} className="relative w-full sm:w-60">
+              <button ref={groupTriggerRef} type="button" aria-expanded={groupMenuOpen}
+                aria-controls="post-group-menu" aria-label={`Post to group: ${selectedGroup?.name ?? "General"}`}
+                onClick={() => setGroupMenuOpen(open => !open)}
+                className="flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left shadow-sm transition-colors"
+                style={{
+                  background: "var(--surface)",
+                  borderColor: groupMenuOpen ? "var(--brand)" : "var(--border)",
+                }}>
+                <Tag size={17} aria-hidden="true" style={{ color: "var(--brand)" }} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide" style={{ color: "var(--muted)" }}>
+                    Post to
+                  </span>
+                  <span className="block truncate text-sm font-semibold">
+                    {selectedGroup?.name ?? "General"}
+                  </span>
+                </span>
+                <ChevronDown size={16} aria-hidden="true"
+                  className={`shrink-0 transition-transform ${groupMenuOpen ? "rotate-180" : ""}`}
+                  style={{ color: "var(--muted)" }} />
+              </button>
+              {groupMenuOpen && (
+                <div id="post-group-menu" role="group" aria-label="Choose a group"
+                  className="absolute left-0 top-full z-30 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border p-1.5 shadow-xl"
+                  style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+                  {groups.map(g => {
+                    const selected = postGroup === g.slug;
+                    return (
+                      <button key={g.slug} type="button" aria-pressed={selected}
+                        onClick={() => {
+                          setPostGroup(g.slug);
+                          setGroupMenuOpen(false);
+                          groupTriggerRef.current?.focus();
+                        }}
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left transition-colors"
+                        style={{
+                          background: selected ? "color-mix(in srgb, var(--brand) 12%, var(--surface))" : "transparent",
+                          color: selected ? "var(--brand)" : "var(--text)",
+                        }}>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold">{g.name}</span>
+                          <span className="block truncate text-xs" style={{ color: "var(--muted)" }}>{g.description}</span>
+                        </span>
+                        {selected && <Check size={16} aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                  {groups.length === 0 && (
+                    <p className="px-2.5 py-2 text-sm" style={{ color: "var(--muted)" }}>Loading groups…</p>
+                  )}
+                </div>
+              )}
+            </div>
+            <span className="flex flex-wrap gap-1.5" role="group" aria-label="Mood (optional)">
+              {MOODS.map(m => {
+                const selected = mood === m.value;
+                return (
+                  <button key={m.value} type="button" aria-label={`${m.label} mood`}
+                    aria-pressed={selected} onClick={() => setMood(selected ? null : m.value)}
+                    className="flex h-12 w-12 items-center justify-center rounded-xl border text-2xl transition-transform hover:-translate-y-0.5"
+                    style={{
+                      borderColor: selected ? "var(--brand)" : "var(--border)",
+                      background: selected ? "color-mix(in srgb, var(--brand) 12%, var(--surface))" : "var(--surface)",
+                      color: selected ? "var(--brand)" : "var(--muted)",
+                    }}>
+                    {m.emoji}
+                  </button>
+                );
+              })}
             </span>
             <button className="btn ml-auto" disabled={busy || !title.trim()}>
               {busy ? <Spinner size={16} /> : "Post"}
@@ -129,9 +225,7 @@ export default function CommunityPage() {
             </div>
           ))}
         </div>
-        <p className="text-xs" style={{ color: "var(--muted)" }}>
-          You only see members in your own age group. Never share phone numbers or personal details.
-        </p>
+       
       </aside>
     </div>
   );

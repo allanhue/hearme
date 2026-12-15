@@ -79,9 +79,7 @@ export default function JournalPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Journal</h1>
-        <p className="text-sm" style={{ color: "var(--muted)" }}>
-          Private by default. Write freely, then share an entry with the community only if you want to.
-        </p>
+   
       </div>
 
       <form onSubmit={save} className="card space-y-3">

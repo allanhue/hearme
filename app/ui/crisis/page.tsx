@@ -38,10 +38,7 @@ export default function CrisisPage() {
         ))}
       </section>
 
-      <p className="text-sm" style={{ color: "var(--muted)" }}>
-        You can also tell someone near you, such as a friend, relative, teacher or elder, and ask them
-        to stay with you. Hear Me is a research tool and cannot respond to emergencies.
-      </p>
+ 
     </div>
   );
 }

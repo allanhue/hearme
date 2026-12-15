@@ -77,7 +77,7 @@ class GroupOut(BaseModel):
 
 class ProfileOut(BaseModel):
     username: str
-    moyo: int
+    Hearts: int
     joined: datetime
     posts: int
     comments: int

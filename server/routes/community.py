@@ -350,7 +350,7 @@ def profile(username: str, user: User = Depends(member), db: Session = Depends(g
                        .join(Comment, Comment.id == CommentVote.comment_id).where(Comment.user_id == t.id))
     return ProfileOut(
         username=t.username,
-        moyo=post_votes + 2 * comment_votes,  # helping others (comments) counts double
+        Hearts=post_votes + 2 * comment_votes,  # helping others (comments) counts double
         joined=t.created_at,
         posts=_n(db, select(func.count()).select_from(Post).where(Post.user_id == t.id, Post.is_hidden.is_(False))),
         comments=_n(db, select(func.count()).select_from(Comment).where(Comment.user_id == t.id, Comment.is_hidden.is_(False))),
