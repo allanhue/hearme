@@ -27,7 +27,7 @@ export default function ResourcesPage() {
             </a>
           ))}
         </div>
-        <p className="text-sm">In danger right now? <Link href="/crisis" className="font-semibold underline">Go to urgent help</Link></p>
+        <p className="text-sm">In danger right now? <Link href="/ui/crisis" className="font-semibold underline">Go to urgent help</Link></p>
       </section>
 
       <section className="space-y-3">

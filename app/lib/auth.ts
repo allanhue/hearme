@@ -9,15 +9,15 @@ export interface Session {
 
 // Route prefix. First match wins (order matters).
 export const ROUTE_ROLES: [string, Role[]][] = [
-  ["/admin", ["admin"]],
-  ["/dashboard", ["counsellor", "researcher", "admin"]],
-  ["/home", ["youth", "admin"]],
-  ["/checkin", ["youth", "admin"]],
-  ["/journal", ["youth", "admin"]],
-  ["/settings", ["youth", "counsellor", "researcher", "admin"]],
+  ["/ui/admin", ["admin"]],
+  ["/ui/dashboard", ["counsellor", "researcher", "admin"]],
+  ["/ui/home", ["youth", "admin"]],
+  ["/ui/journal", ["youth", "admin"]],
+  ["/ui/profile", ["youth", "admin"]],
+  ["/ui/settings", ["youth", "counsellor", "researcher", "admin"]],
 ];
 
-export const PUBLIC_PREFIXES = ["/auth", "/crisis", "/resources", "/_next", "/favicon", "/icon", "/manifest", "/sw.js"];
+export const PUBLIC_PREFIXES = ["/auth", "/ui/crisis", "/ui/resources", "/_next", "/favicon", "/icon", "/manifest", "/sw.js"];
 
 // Decodes (does NOT verify) the JWT. The backend verifies it; this only drives UI routing.
 export function decodeJwt(token: string | undefined): Session | null {
@@ -41,5 +41,5 @@ export function canAccess(path: string, role: Role): boolean {
 }
 
 export function homeFor(role: Role): string {
-  return role === "youth" ? "/home" : "/dashboard";
+  return role === "youth" ? "/ui/home" : "/ui/dashboard";
 }

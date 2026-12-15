@@ -32,7 +32,7 @@ export interface SentimentResult {
   distress_flag: boolean;
 }
 export interface JournalEntry {
-  id: string; text: string; created_at: string; analysis?: SentimentResult;
+  id: string; text: string; created_at: string; analysis?: SentimentResult; posted_post_id?: string | null;
 }
 export interface SentimentSummary {
   total: number;
@@ -67,14 +67,59 @@ export const api = {
   deactivate: (password: string) => post<void>("/auth/deactivate", { password }),
   deleteAccount: (password: string) => post<void>("/auth/delete", { password }),
 
-  // Youth
-  submitCheckin: (mood: number, text?: string) =>
-    post<{ analysis?: SentimentResult; support_message: string }>("/checkins", { mood, text }),
+  // Journal (private drafts)
   listJournal: () => get<JournalEntry[]>("/journal"),
   createJournal: (text: string) => post<JournalEntry>("/journal", { text }),
+  deleteJournal: (id: string) => request<void>(`/journal/${id}`, { method: "DELETE" }),
+  publishJournal: (id: string, d: { title: string; group: string; body?: string }) =>
+    post<Post>(`/journal/${id}/publish`, d),
+
+  // Community
+  listGroups: () => get<Group[]>("/groups"),
+  followGroup: (slug: string) => post<{ following: boolean; followers: number }>(`/groups/${slug}/follow`),
+  listPosts: (p: { feed?: "all" | "following"; group?: string; offset?: number } = {}) => {
+    const q = new URLSearchParams();
+    if (p.feed) q.set("feed", p.feed);
+    if (p.group) q.set("group", p.group);
+    if (p.offset) q.set("offset", String(p.offset));
+    return get<Post[]>(`/posts?${q}`);
+  },
+  getPost: (id: string) => get<Post>(`/posts/${id}`),
+  createPost: (d: { title: string; body: string; group: string; mood?: number }) => post<Post>("/posts", d),
+  deletePost: (id: string) => request<void>(`/posts/${id}`, { method: "DELETE" }),
+  repost: (id: string, note: string) => post<Post>(`/posts/${id}/repost`, { note }),
+  upvotePost: (id: string) => post<{ upvoted: boolean; upvotes: number }>(`/posts/${id}/upvote`),
+  listComments: (id: string) => get<CommentItem[]>(`/posts/${id}/comments`),
+  createComment: (id: string, body: string, parent_id?: string) =>
+    post<CommentItem>(`/posts/${id}/comments`, { body, parent_id }),
+  deleteComment: (id: string) => request<void>(`/comments/${id}`, { method: "DELETE" }),
+  upvoteComment: (id: string) => post<{ upvoted: boolean; upvotes: number }>(`/comments/${id}/upvote`),
+  report: (kind: "posts" | "comments", id: string, reason: string) =>
+    post<void>(`/${kind}/${id}/report`, { reason }),
+  getProfile: (u: string) => get<Profile>(`/users/${encodeURIComponent(u)}`),
+  userPosts: (u: string) => get<Post[]>(`/users/${encodeURIComponent(u)}/posts`),
+  followUser: (u: string) =>
+    post<{ following: boolean; followers: number }>(`/users/${encodeURIComponent(u)}/follow`),
 
   // Staff dashboard
   sentimentSummary: () => get<SentimentSummary>("/dashboard/sentiment"),
   clusterSummary: () => get<ClusterSummary>("/dashboard/clusters"),
   modelComparison: () => get<ModelComparison>("/dashboard/models"),
 };
+
+export interface RepostOf { id: string; title: string; body: string; author: string; group_slug: string }
+export interface Post {
+  id: string; title: string; body: string; group_slug: string; group_name: string;
+  author: string; created_at: string; upvotes: number; comments: number;
+  upvoted: boolean; is_mine: boolean; mood: number | null;
+  is_repost: boolean; repost_of: RepostOf | null; needs_support: boolean;
+}
+export interface CommentItem {
+  id: string; post_id: string; parent_id: string | null; body: string; author: string;
+  created_at: string; upvotes: number; upvoted: boolean; is_mine: boolean;
+}
+export interface Group { slug: string; name: string; description: string; followers: number; following: boolean }
+export interface Profile {
+  username: string; moyo: number; joined: string; posts: number; comments: number;
+  followers: number; following: number; is_me: boolean; is_following: boolean;
+}

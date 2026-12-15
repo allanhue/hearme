@@ -14,7 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException  # noqa
 
 import models  # noqa: E402,F401 
 from database import Base, engine  # noqa: E402
-from routes import auth, dashboard, health, youth  
+from routes import auth, community, dashboard, health, youth  # noqa: E402
 
 app = FastAPI(title="Hear Me API")
 
@@ -41,6 +41,9 @@ async def validation_error(request: Request, exc: RequestValidationError):
 
 Base.metadata.create_all(bind=engine)
 
+community.seed_groups()
+
+app.include_router(community.router)
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(youth.router)

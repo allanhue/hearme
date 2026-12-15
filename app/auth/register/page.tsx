@@ -23,7 +23,7 @@ export default function RegisterPage() {
     setError("");
     try {
       await api.register(f);
-      window.location.assign("/home");
+      window.location.assign("/ui/home");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
       setBusy(false);
@@ -74,8 +74,9 @@ export default function RegisterPage() {
       )}
       <label className="flex gap-2 text-sm">
         <input type="checkbox" checked={f.consent} onChange={e => set("consent", e.target.checked)} />
-        I agree that my check-ins and journal entries may be analysed to identify potential distress
-        patterns for research and support. This is not a diagnosis.
+        I agree that my posts, comments and journal entries may be analysed to identify potential
+        distress patterns for research and support. Posts and comments are visible to other members in
+        my age group under my username. This is not a diagnosis.
       </label>
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
       <button className="btn w-full" disabled={busy}>
