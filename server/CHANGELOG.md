@@ -48,4 +48,29 @@
 - Redesigned the public landing and signed-in home into a feed-inspired wellbeing flow with quick actions for check-ins, journaling, and support.
 - Updated dark mode to use a neutral charcoal palette with a warmer accent.
 - Refined the navigation bar for mobile and added the Hear Me icon as its brand mark.
-- Replaced the starter README with project setup, route, and design documentation.
+
+## 2026-12-15
+
+### Added
+
+- Added the youth community feed with groups, post creation, mood selection, group filtering, and following feeds.
+- Added post and comment details, replies, upvotes, reposts, reports, and member profiles with follow controls and a Hearts score.
+- Added APIs for community groups, posts, comments, profiles, follows, and publishing a private journal draft as a post.
+- Added an aggregated staff sentiment endpoint for check-ins, posts, comments, and private journal entries, with a minimum-contributor privacy threshold.
+- Added email validation and password visibility controls to account forms.
+
+### Changed
+
+- Updated youth navigation and route access for Community and Profile, and revised registration consent to explain that posts and comments are visible to same-age-group members.
+- Improved the community mood picker and group-tag selector.
+- Updated the developer guide with current routes, community and journal behavior, and production cookie configuration.
+
+### Fixed
+
+- Fixed profile loading to use the username-based profile and user-post APIs, and aligned the displayed score with the `Hearts` response field.
+- Fixed indentation in the staff sentiment query and restored the disclaimer component's JSX return.
+- Configured secure production session cookies with `SameSite=None` for cross-site frontend/API requests while retaining `SameSite=Lax` for local HTTP.
+
+### Known issue
+
+- The Webpack production build passes compilation, TypeScript, and static page generation, but the installed Next.js version then exits on its security advisory. No dependency upgrade was included.
