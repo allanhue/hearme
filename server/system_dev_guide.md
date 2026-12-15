@@ -84,9 +84,11 @@ SESSION_DAYS=7
 COOKIE_SECURE=false
 ```
 
-For production, configure the backend environment with the exact deployed frontend origin (scheme and hostname only, with no trailing slash) and set `COOKIE_SECURE=true`. The session cookie is then issued with `Secure`, `HttpOnly`, and `SameSite=None` so a cross-site frontend can send it to the API. Local HTTP development uses `COOKIE_SECURE=false` and `SameSite=Lax`.
+For production, configure the backend environment with the exact deployed frontend origin (scheme and hostname only, with no trailing slash) and set `COOKIE_SECURE=true`. The session cookie is issued with `Secure`, `HttpOnly`, and `SameSite=None`.
 
-The frontend must use the deployed API origin in `NEXT_PUBLIC_API_URL`. CORS must allow the exact frontend origin and credentials; do not use a wildcard origin with credentials. Browsers may still block cross-site cookies under third-party-cookie restrictions. If that happens, use a same-site custom domain or proxy API requests through the frontend origin. Never put real secrets in documentation or commit `.env` files.
+In production, the frontend sends API requests to its own `/api` path. The Next.js rewrite proxies these requests to `BACKEND_URL` (or `NEXT_PUBLIC_API_URL` as a fallback), so the browser stores the session cookie on the frontend origin and the frontend route middleware can read it. Configure the backend URL as an origin without a trailing slash. Locally, `NEXT_PUBLIC_API_URL` can point directly to `http://localhost:8000`.
+
+CORS must allow the exact frontend origin and credentials; do not use a wildcard origin with credentials. Never put real secrets in documentation or commit `.env` files.
 
 Generate a local secret key:
 

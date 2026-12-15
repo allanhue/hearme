@@ -63,6 +63,7 @@
 
 - Updated youth navigation and route access for Community and Profile, and revised registration consent to explain that posts and comments are visible to same-age-group members.
 - Improved the community mood picker and group-tag selector.
+- Routed production API calls through the same-origin `/api` rewrite so the session cookie is available to both browser API requests and frontend route middleware.
 - Updated the developer guide with current routes, community and journal behavior, and production cookie configuration.
 
 ### Fixed
