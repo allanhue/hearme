@@ -9,14 +9,13 @@ import { getTheme, toggleTheme, Theme } from "../lib/theme";
 
 const LINKS: Record<string, { href: string; label: string }[]> = {
   youth: [
-    { href: "/home", label: "Home" },
-    { href: "/checkin", label: "Check-in" },
-    { href: "/journal", label: "Journal" },
-    { href: "/resources", label: "Resources" },
+    { href: "/ui/home", label: "Community" },
+    { href: "/ui/journal", label: "Journal" },
+    { href: "/ui/resources", label: "Resources" },
   ],
   staff: [
-    { href: "/dashboard", label: "Overview" },
-    { href: "/dashboard/sentiment", label: "Sentiment" },
+    { href: "/ui/dashboard", label: "Overview" },
+    { href: "/ui/dashboard/sentiment", label: "Sentiment" },
   ],
 };
 
@@ -30,7 +29,11 @@ export default function Navbar() {
     api.me().then(setMe).catch(() => setMe(null));
   }, []);
 
-  const links = me ? (me.role === "youth" ? LINKS.youth : LINKS.staff) : [];
+  const links = me
+    ? me.role === "youth"
+      ? [...LINKS.youth, { href: `/ui/profile/${me.username}`, label: "Profile" }]
+      : LINKS.staff
+    : [];
 
   async function logout() {
     await api.logout().catch(() => {});

@@ -23,3 +23,5 @@ class JournalOut(BaseModel):
     text: str
     created_at: datetime
     analysis: dict | None = None
+    posted_post_id: str | None = None
+    

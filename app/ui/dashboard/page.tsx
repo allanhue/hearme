@@ -28,7 +28,7 @@ export default function DashboardPage() {
             <Stat label={best ? `Best model: ${best.name}` : "Best model"} value={best ? `F1 ${pct(best.f1)}` : "-"} />
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            {[["/ui/sentiment", "Sentiment"]].map(([href, label]) => (
+            {[["/ui/dashboard/sentiment", "Sentiment"]].map(([href, label]) => (
               <Link key={href} href={href} className="card font-semibold hover:opacity-90">{label} →</Link>
             ))}
           </div>

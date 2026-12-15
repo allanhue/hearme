@@ -8,13 +8,14 @@ import {
   LifeBuoy,
   LockKeyhole,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { DisclaimerBanner } from "./components/banners";
 
 const START_POINTS = [
-  { href: "/checkin", label: "Check in", detail: "Name what you feel", icon: HeartPulse },
-  { href: "/journal", label: "Write it out", detail: "Private journal", icon: BookOpen },
-  { href: "/resources", label: "Find support", detail: "Help, when you need it", icon: LifeBuoy },
+  { href: "/ui/home", label: "Community", detail: "Read, post and support", icon: Users },
+  { href: "/ui/journal", label: "Write it out", detail: "Private journal", icon: BookOpen },
+  { href: "/ui/resources", label: "Find support", detail: "Help, when you need it", icon: LifeBuoy },
 ];
 
 const FEATURES = [
@@ -37,11 +38,9 @@ export default function LandingPage() {
           <div className="relative space-y-5">
             <div className="space-y-3">
               <h1 className="max-w-xl text-4xl font-bold tracking-tight sm:text-5xl">
-                You don’t have to have it all figured out.
+                You don’t have to have it all figured out !
               </h1>
-              <p className="max-w-xl leading-7" style={{ color: "var(--muted)" }}>
-                Check in, write it out, or find someone to talk to. Your pace, your words, your space.
-              </p>
+  
             </div>
             <div className="flex flex-wrap gap-3">
               <Link href="/auth/register" className="btn">
@@ -90,7 +89,7 @@ export default function LandingPage() {
           <p className="text-lg leading-7">
             You’re allowed to take things one feeling at a time.
           </p>
-          <Link href="/checkin" className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--brand)" }}>
+          <Link href="/ui/checkin" className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--brand)" }}>
             Take a moment to check in <ArrowRight size={16} />
           </Link>
         </article>
@@ -127,7 +126,7 @@ export default function LandingPage() {
             <h2 className="font-semibold">Need support now?</h2>
           </div>
           <p className="text-sm" style={{ color: "var(--muted)" }}>Find trusted helplines and urgent support options.</p>
-          <Link href="/resources" className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--brand)" }}>
+          <Link href="/ui/resources" className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--brand)" }}>
             Explore resources <ArrowRight size={16} />
           </Link>
         </section>

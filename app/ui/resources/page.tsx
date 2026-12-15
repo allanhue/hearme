@@ -12,10 +12,7 @@ const TIPS = [
 export default function ResourcesPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <h1 className="text-2xl font-bold">Resources</h1>
-
       <section className="space-y-3">
-        <h2 className="font-semibold">Helplines (free to contact)</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {HELPLINES.map(h => (
             <a key={h.name} href={`tel:${h.tel}`} className="card space-y-1">
@@ -27,7 +24,7 @@ export default function ResourcesPage() {
             </a>
           ))}
         </div>
-        <p className="text-sm">In danger right now? <Link href="/crisis" className="font-semibold underline">Go to urgent help</Link></p>
+        <p className="text-sm">In danger right now? <Link href="/ui/crisis" className="font-semibold underline">Go to urgent help</Link></p>
       </section>
 
       <section className="space-y-3">

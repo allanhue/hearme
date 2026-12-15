@@ -52,3 +52,11 @@ def create_journal(data: JournalIn, user: User = Depends(youth_only), db: Sessio
     db.commit()
     db.refresh(entry)
     return entry
+
+@router.delete("/journal/{entry_id}", status_code=204)
+def delete_journal(entry_id: str, user: User = Depends(youth_only), db: Session = Depends(get_db)):
+    entry = db.get(JournalEntry, entry_id)
+    if not entry or entry.user_id != user.id:
+        raise HTTPException(404, "Entry not found")
+    db.delete(entry)
+    db.commit()
