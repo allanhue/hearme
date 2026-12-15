@@ -6,3 +6,4 @@ python-dotenv
 psycopg2-binary==2.9.13
 psycopg
 PyJWT==2.10.1
+argon2-cffi
