@@ -1,6 +1,6 @@
 # Hear Me
 
-Hear Me is a Social interaction wellbeing app for Kenyan youth for mental support.
+[Hear Me](https://hearme-kohl.vercel.app) is a social interaction wellbeing app for Kenyan youth for mental support. *(Under development)*
 
 ## Run the frontend
 

@@ -41,6 +41,11 @@ async def validation_error(request: Request, exc: RequestValidationError):
 
 Base.metadata.create_all(bind=engine)
 
+if os.getenv("ENABLE_MODEL") == "1":
+    from ml import bert_encoder
+
+    bert_encoder._bundle()  # load once at startup
+
 community.seed_groups()
 
 app.include_router(community.router)

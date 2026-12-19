@@ -75,3 +75,29 @@
 ### Known issue
 
 - The Webpack production build passes compilation, TypeScript, and static page generation, but the installed Next.js version then exits on its security advisory. No dependency upgrade was included.
+
+
+
+## 2026-12-19
+
+### Added
+
+- Added a training and evaluation pipeline in `server/ml/` that compares a keyword baseline, TF-IDF with logistic regression, and a frozen multilingual BERT encoder with a logistic-regression head, using a per-dataset manifest and user-level splits.
+- Added behaviour-only (K-Means) and combined evaluation, which runs only when a dataset has user and timestamp columns.
+- Added `data/manifest_sentiment.json` for AfriSenti Swahili (negative vs not negative). Each run saves its metrics, splits, predictions and report under `server/artifacts/runs/`.
+- Added `server/thesis/` scripts that produce system facts, pilot usage counts (small cells hidden) and functional test results.
+- Added `/dashboard/clusters` and `/dashboard/models` endpoints that read the latest training run.
+
+### Changed
+
+- Made the trained model opt-in at runtime (`ENABLE_MODEL=1`). The keyword baseline and crisis-phrase safety net stay the default.
+- Kept ML packages out of `requirements.txt` so the deployed API stays light.
+
+### Removed
+
+- Removed the temporary dataset download script and the unused `datasets` package.
+
+### Known issues
+
+- Behaviour clustering is not evaluated yet, because AfriSenti has no user or timestamp columns.
+- Labels are sentiment, not clinical distress, and the Swahili tweets are not specific to Kenya.
