@@ -40,7 +40,8 @@ export interface SentimentSummary {
   total: number;
   by_sentiment: Record<string, number>;
   by_lang: Record<string, number>;
-  by_emotion: Record<string, number>;
+  by_mood: Record<string, number>;
+  model: { scored: number; negative: number } | null;
   weekly: { week: string; positive: number; neutral: number; negative: number }[];
 }
 export interface ClusterSummary {

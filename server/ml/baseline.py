@@ -46,7 +46,7 @@ def _language(tokens: list[str]) -> str:
     return "sw" if sw > en else "en"  # Sheng needs its own lexicon (built in the data step)
 
 
-def analyze(text: str) -> dict:
+def analyze_baseline(text: str) -> dict:
     lowered = text.lower()
     tokens = _tokens(lowered)
     neg = sum(t in NEGATIVE for t in tokens)
@@ -60,3 +60,27 @@ def analyze(text: str) -> dict:
         "emotion_probs": {},  # filled by the BERT emotion head later
         "distress_flag": crisis or neg >= 3,
     }
+
+def analyze(text: str) -> dict:
+    """Keyword baseline by default. With ENABLE_MODEL=1 the trained model also scores the text.
+    The support-link flag (distress_flag) always comes from the keyword rules, never from the model."""
+    import os
+
+    result = analyze_baseline(text)
+    if os.getenv("ENABLE_MODEL") != "1":
+        return result
+    try:
+        from ml import bert_encoder
+
+        out = bert_encoder.predict(text)
+    except Exception:
+        out = None
+    if out:
+        prob, run_id, _ = out
+        negative = prob >= float(os.getenv("MODEL_THRESHOLD", "0.5"))
+        result["model_score"] = round(prob, 4)
+        result["model_negative"] = negative
+        result["model_run"] = run_id
+        if negative:
+            result["sentiment"] = "negative"
+    return result
