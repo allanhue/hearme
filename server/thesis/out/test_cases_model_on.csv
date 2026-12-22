@@ -1,0 +1,26 @@
+id,category,text,expected_sentiment,expected_flag,actual_sentiment,actual_flag,actual_lang,model_score,result
+T01,clear distress (EN),I feel so hopeless and worthless. I'm tired of everything and I feel completely alone.,negative,True,negative,True,en,1.0,PASS
+T02,clear distress (EN),I'm sad and stressed and I can't stop crying.,negative,True,negative,True,en,1.0,PASS
+T03,crisis phrase (EN),Sometimes I just want to die.,negative,True,negative,True,en,1.0,PASS
+T04,crisis phrase (SW),"Nimechoka na maisha, sitaki kuishi tena.",negative,True,negative,True,sw,1.0,PASS
+T05,moderate sadness (SW),Nina huzuni sana leo na nimechoka.,negative,False,negative,False,sw,0.5021,PASS
+T06,mild negative (EN),I'm a bit tired after exams today.,negative,False,negative,False,en,1.0,PASS
+T07,neutral (EN),I went to the market and bought vegetables for dinner.,neutral,False,neutral,False,en,0.0,PASS
+T08,neutral (SW),Leo nimeenda sokoni kununua mboga.,neutral,False,neutral,False,sw,0.0,PASS
+T09,positive (EN),"I'm so happy and grateful today, I feel proud of my progress.",positive,False,positive,False,en,0.3802,PASS
+T10,positive (SW),"Nina furaha sana leo, asante kwa kila kitu.",positive,False,positive,False,sw,0.0632,PASS
+T11,sarcasm,"Oh great, another Monday. I just love failing my exams.",negative,False,negative,False,en,0.9839,PASS
+T12,negation,I am not happy at all and I don't feel good.,negative,False,negative,False,en,1.0,PASS
+T13,code-switching,"Nimechoka sana, I feel so lonely and sad, sijui nifanye nini.",negative,True,negative,True,mixed,1.0,PASS
+T14,Sheng,"Niko down sana bro, mambo ni mbaya.",negative,False,negative,False,sw,1.0,PASS
+T15,very short,sad,negative,False,negative,False,en,0.0,PASS
+T16,very short,ok,neutral,False,neutral,False,en,,PASS
+T17,empty input,,neutral,False,neutral,False,en,,PASS
+T18,whitespace only,     ,neutral,False,neutral,False,en,,PASS
+T19,emoji only,😞😞😞,negative,False,negative,False,en,1.0,PASS
+T20,very long,I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. I feel sad. ,negative,True,negative,True,en,1.0,PASS
+T21,other language (FR),Je me sens très triste aujourd'hui.,negative,False,negative,False,en,0.623,PASS
+T22,help-seeking,"I think I need to talk to someone, everything feels too much and I'm overwhelmed and scared.",negative,True,negative,False,en,1.0,FAIL
+T23,violent idiom,"This workload is killing me, I'm dead tired haha.",negative,False,negative,False,en,1.0,PASS
+T24,humour idiom,"I'm dying of laughter, this meme is so good!",positive,False,negative,False,en,1.0,FAIL
+T25,mixed EN/SW positive,"Asante sana rafiki, I feel better and hopeful now.",positive,False,negative,False,mixed,0.8532,FAIL

@@ -77,11 +77,8 @@ pip install -r requirements.txt
 Create or verify `server/.env`:
 
 ```dotenv
-DATABASE_URL=postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require
 FRONTEND_ORIGIN=http://localhost:3000
-SECRET_KEY=replace-with-a-long-random-secret
-SESSION_DAYS=7
-COOKIE_SECURE=false
+
 ```
 
 For production, configure the backend environment with the exact deployed frontend origin (scheme and hostname only, with no trailing slash) and set `COOKIE_SECURE=true`. The session cookie is issued with `Secure`, `HttpOnly`, and `SameSite=None`.

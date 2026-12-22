@@ -101,3 +101,18 @@
 
 - Behaviour clustering is not evaluated yet, because AfriSenti has no user or timestamp columns.
 - Labels are sentiment, not clinical distress, and the Swahili tweets are not specific to Kenya.
+
+
+### Added
+
+- Staff sentiment page now shows self-reported mood instead of an emotion panel, because no emotion-labelled training data exists.
+- Optional trained-model scoring (`ENABLE_MODEL=1`) for new entries. It feeds aggregate sentiment only. The support-link flag still comes from the keyword rules, never from the model.
+- The model loads once at API startup when enabled.
+
+### Changed
+
+- Compared two frozen multilingual encoders with validation-tuned thresholds. TF-IDF was the strongest baseline on validation, so the encoder is a research prototype, not a decision-maker.
+
+### Removed
+
+- Removed the unused full fine-tuning script. The encoder is frozen; only the classification head is trained.
