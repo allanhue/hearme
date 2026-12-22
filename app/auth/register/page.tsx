@@ -43,9 +43,7 @@ export default function RegisterPage() {
         <label className="mb-1 block text-sm font-medium" htmlFor="email">Email</label>
         <input id="email" type="email" className="input" value={f.email} autoComplete="email"
           onChange={e => set("email", e.target.value)} required />
-        <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-          Only used to recover, deactivate or delete your account
-        </p>
+       
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium" htmlFor="password">Password</label>

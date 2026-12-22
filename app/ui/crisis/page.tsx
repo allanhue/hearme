@@ -7,7 +7,6 @@ export default function CrisisPage() {
       <div>
         <h1 className="text-2xl font-bold">You're not alone</h1>
         <p style={{ color: "var(--muted)" }}>
-          If you are thinking about hurting yourself or feel unsafe, please reach out to a real person now.
           Tap a number to call.
         </p>
       </div>
